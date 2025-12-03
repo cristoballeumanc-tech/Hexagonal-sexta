@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hexagonal 6ª – Quimey Pádel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050608;
+      --card-bg: #10131a;
+      --accent: #00c853;
+      --accent-soft: rgba(0,200,83,0.16);
+      --accent-strong: #00e676;
+      --text-main: #f5f5f5;
+      --text-muted: #a0acbe;
+      --border: #252a35;
+      --danger: #ff5252;
+      --radius: 14px;
+      --shadow: 0 18px 40px rgba(0,0,0,0.55);
+      --font-main: system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Roboto","Segoe UI",sans-serif;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:var(--font-main);
+      background:radial-gradient(circle at top,#151b26 0,#050608 55%,#020308 100%);
+      color:var(--text-main);
+      -webkit-font-smoothing:antialiased;
+    }
+    .page{
+      max-width:1200px;
+      margin:0 auto;
+      padding:26px 18px 40px;
+    }
+    h1,h2,h3{
+      margin:0 0 6px;
+      font-weight:600;
+      letter-spacing:0.03em;
+    }
+    h1{
+      font-size:2rem;
+      text-transform:uppercase;
+      color:var(--accent-strong);
+    }
+    h2{
+      font-size:1.3rem;
+      text-transform:uppercase;
+    }
+    h3{
+      font-size:1rem;
+    }
+    p{
+      margin:4px 0 10px;
+      color:var(--text-muted);
+      font-size:0.9rem;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:0.8rem;
+      padding:4px 12px;
+      border-radius:999px;
+      background:linear-gradient(90deg,rgba(0,200,83,.18),rgba(0,200,83,.02));
+      border:1px solid rgba(0,200,83,.45);
+      color:var(--accent-strong);
+      margin-bottom:10px;
+    }
+    .card{
+      background:radial-gradient(circle at top left,rgba(0,200,83,.16),transparent 55%),var(--card-bg);
+      border-radius:var(--radius);
+      padding:16px 16px 14px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      margin-top:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at top right,rgba(255,255,255,.06),transparent 60%);
+      opacity:.4;
+      mix-blend-mode:screen;
+      pointer-events:none;
+    }
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+      position:relative;
+      z-index:1;
+    }
+    .pill{
+      font-size:.78rem;
+      padding:3px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text-muted);
+      white-space:nowrap;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:.8rem;
+    }
+    th,td{
+      padding:4px 6px;
+      border-bottom:1px solid rgba(255,255,255,.05);
+      text-align:center;
+    }
+    thead{
+      background:rgba(255,255,255,.03);
+    }
+    th{
+      font-size:.74rem;
+      color:var(--text-muted);
+      font-weight:600;
+    }
+    td.label{
+      text-align:left;
+      font-weight:500;
+    }
+    input[type="text"],input[type="number"]{
+      width:100%;
+      padding:3px 4px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(3,5,11,.92);
+      color:var(--text-main);
+      font-size:.78rem;
+    }
+    input[type="number"]{
+      max-width:46px;
+      text-align:center;
+    }
+    input:focus{
+      outline:none;
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(0,200,83,.6);
+    }
+    .muted{color:var(--text-muted);font-size:.78rem;}
+    .layout-grid{
+      display:grid;
+      grid-template-columns:1.15fr 1.1fr;
+      gap:20px;
+    }
+    @media(max-width:980px){
+      .layout-grid{grid-template-columns:1fr;}
+    }
+    .section-title{
+      font-size:.86rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--text-muted);
+      margin:12px 0 5px;
+    }
+    .section-title span{color:var(--accent-strong);}
+    .standings-table tbody tr.highlight{
+      background:var(--accent-soft);
+    }
+    .fixture-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+      gap:10px;
+      margin-top:6px;
+    }
+    .fixture-card{
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.55);
+      padding:7px 8px;
+      font-size:.8rem;
+    }
+    .fixture-header{
+      display:flex;
+      justify-content:space-between;
+      font-size:.78rem;
+      color:var(--text-muted);
+      margin-bottom:3px;
+    }
+    .fixture-teams{
+      font-size:.86rem;
+    }
+    .fixture-teams span{
+      display:block;
+    }
+    .fixture-teams strong{
+      color:var(--accent-strong);
+    }
+    .timers-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:12px;
+      margin-top:10px;
+    }
+    .timer-card{
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.1);
+      background:linear-gradient(150deg,rgba(255,255,255,.03),rgba(0,0,0,.6));
+      text-align:center;
+      padding:10px 10px 9px;
+    }
+    .timer-title{
+      font-size:.84rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--text-muted);
+      margin-bottom:5px;
+    }
+    .timer-display{
+      font-size:1.9rem;
+      font-variant-numeric:tabular-nums;
+      margin-bottom:6px;
+    }
+    .timer-display.running{color:var(--accent-strong);}
+    .timer-buttons{
+      display:flex;
+      justify-content:center;
+      gap:6px;
+    }
+    button{
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.8);
+      color:var(--text-main);
+      font-size:.75rem;
+      padding:4px 10px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    button.primary{
+      border-color:rgba(0,200,83,.9);
+      background:radial-gradient(circle at top,rgba(0,200,83,.55),rgba(0,0,0,.9));
+      color:#eafff3;
+    }
+    button.danger{
+      border-color:rgba(255,82,82,.9);
+      color:#ffecec;
+    }
+    button:disabled{opacity:.55;cursor:default;}
+    .footer-note{
+      margin-top:14px;
+      font-size:.74rem;
+      color:var(--text-muted);
+      text-align:right;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="badge">🎾 Hexagonal 6ª · Quimey Pádel Low Cost</div>
+    <h1>Panel Técnico – Todos contra todos</h1>
+    <p>
+      1) Configura las parejas · 2) Fixture automático (6 rondas) · 3) Tabla general · 4) Temporizadores por cancha (30 min).
+      <br><strong>Importante:</strong> Cancha 2 sólo se usa en las rondas 1–3.
+    </p>
+
+    <!-- 1. Configurar parejas -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>1 · Configurar parejas</h2>
+          <small class="muted">Cambia los nombres aquí y se actualizarán fixture, tabla y temporizadores.</small>
+        </div>
+        <button class="primary" id="applyTeamsBtn">Aplicar cambios</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Código</th><th>Pareja</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>T1</td><td><input type="text" data-team="T1" /></td></tr>
+          <tr><td>2</td><td>T2</td><td><input type="text" data-team="T2" /></td></tr>
+          <tr><td>3</td><td>T3</td><td><input type="text" data-team="T3" /></td></tr>
+          <tr><td>4</td><td>T4</td><td><input type="text" data-team="T4" /></td></tr>
+          <tr><td>5</td><td>T5</td><td><input type="text" data-team="T5" /></td></tr>
+          <tr><td>6</td><td>T6</td><td><input type="text" data-team="T6" /></td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Ejemplo inicial: T1 Nacho–Cristóbal, T2 Camilo–Matías, T3 Toño–Lorenzo, T4 Cristian P–Partner, T5 Omar–Fabián, T6 Manuel–Daniel.</p>
+    </div>
+
+    <!-- 2. Fixture + 3. Tabla -->
+    <div class="layout-grid">
+      <!-- Fixture -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>2 · Fixture – Todos contra todos</h2>
+            <small class="muted">6 rondas · ninguna pareja descansa más de una ronda.</small>
+          </div>
+        </div>
+
+        <div class="section-title"><span>Rondas</span> (30 minutos cada una)</div>
+        <div class="fixture-grid" id="fixtureGrid">
+          <!-- se rellena por JS -->
+        </div>
+
+        <p class="muted">
+          Rondas 1–3: Canchas 1, 2 y 3. <br>
+          Rondas 4–6: sólo Canchas 1 y 3 (la 2 ya no se usa).
+        </p>
+      </div>
+
+      <!-- Tabla -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>3 · Tabla General</h2>
+            <small class="muted">Ingresa los juegos ganados en cada partido para actualizar posiciones.</small>
+          </div>
+          <button class="primary" id="recalcBtn">Recalcular tabla</button>
+        </div>
+
+        <div class="section-title"><span>Resultados por partido</span></div>
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Rnd</th><th>Cancha</th><th class="label">Pareja 1</th><th>G1</th><th>G2</th><th class="label">Pareja 2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- filas generadas por JS -->
+          </tbody>
+        </table>
+
+        <div class="section-title"><span>Tabla</span> todos contra todos</div>
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th>#</th><th class="label">Pareja</th><th>PJ</th><th>PG</th><th>PP</th><th>GF</th><th>GC</th><th>Dif</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+        <p class="muted">Desempate: más partidos ganados → mejor diferencia de juegos → más juegos a favor.</p>
+      </div>
+    </div>
+
+    <!-- 4. Temporizadores -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>4 · Temporizadores por cancha</h2>
+          <small class="muted">Bloques de 30 minutos · ideal para controlar cada ronda.</small>
+        </div>
+      </div>
+      <div class="timers-grid">
+        <div class="timer-card">
+          <div class="timer-title">Cancha 1</div>
+          <div class="timer-display" id="timer1">30:00</div>
+          <div class="timer-buttons">
+            <button class="primary" data-timer="1" data-action="start">Iniciar</button>
+            <button data-timer="1" data-action="pause">Pausar</button>
+            <button class="danger" data-timer="1" data-action="reset">Reiniciar</button>
+          </div>
+        </div>
+        <div class="timer-card">
+          <div class="timer-title">Cancha 2 (hasta Ronda 3)</div>
+          <div class="timer-display" id="timer2">30:00</div>
+          <div class="timer-buttons">
+            <button class="primary" data-timer="2" data-action="start">Iniciar</button>
+            <button data-timer="2" data-action="pause">Pausar</button>
+            <button class="danger" data-timer="2" data-action="reset">Reiniciar</button>
+          </div>
+        </div>
+        <div class="timer-card">
+          <div class="timer-title">Cancha 3</div>
+          <div class="timer-display" id="timer3">30:00</div>
+          <div class="timer-buttons">
+            <button class="primary" data-timer="3" data-action="start">Iniciar</button>
+            <button data-timer="3" data-action="pause">Pausar</button>
+            <button class="danger" data-timer="3" data-action="reset">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted">Puedes usar los tres relojes para cada ronda. Desde la ronda 4 simplemente no programes partidos en Cancha 2.</p>
+    </div>
+
+    <div class="footer-note">
+      Panel generado para Quimey Pádel – reutilizable para futuros hexagonales 6ª.
+    </div>
+  </div>
+
+  <script>
+    // =======================
+    // Datos base
+    // =======================
+    const defaultTeamNames = {
+      T1: 'Nacho – Cristóbal',
+      T2: 'Camilo – Matias',
+      T3: 'Toño – Lorenzo',
+      T4: 'Cristian P – Partner',
+      T5: 'Omar – Fabián',
+      T6: 'Manuel – Daniel'
+    };
+
+    const teams = {
+      T1: { id:'T1', name: defaultTeamNames.T1 },
+      T2: { id:'T2', name: defaultTeamNames.T2 },
+      T3: { id:'T3', name: defaultTeamNames.T3 },
+      T4: { id:'T4', name: defaultTeamNames.T4 },
+      T5: { id:'T5', name: defaultTeamNames.T5 },
+      T6: { id:'T6', name: defaultTeamNames.T6 }
+    };
+
+    // Fixture calculado (6 rondas, hasta 3 canchas por ronda)
+    // Equipos: 0..5 mapeados a T1..T6
+    const fixtureDefinition = [
+      // Ronda, Cancha, idx equipo1, idx equipo2
+      { round:1, court:'Cancha 1', t1:0, t2:2 }, // T1-T3
+      { round:1, court:'Cancha 2', t1:4, t2:5 }, // T5-T6
+      { round:1, court:'Cancha 3', t1:1, t2:3 }, // T2-T4
+
+      { round:2, court:'Cancha 1', t1:2, t2:4 }, // T3-T5
+      { round:2, court:'Cancha 2', t1:1, t2:5 }, // T2-T6
+      { round:2, court:'Cancha 3', t1:0, t2:3 }, // T1-T4
+
+      { round:3, court:'Cancha 1', t1:1, t2:2 }, // T2-T3
+      { round:3, court:'Cancha 2', t1:3, t2:4 }, // T4-T5
+      { round:3, court:'Cancha 3', t1:0, t2:5 }, // T1-T6
+
+      { round:4, court:'Cancha 1', t1:0, t2:1 }, // T1-T2
+      { round:4, court:'Cancha 3', t1:3, t2:5 }, // T4-T6
+
+      { round:5, court:'Cancha 1', t1:2, t2:3 }, // T3-T4
+      { round:5, court:'Cancha 3', t1:0, t2:4 }, // T1-T5
+
+      { round:6, court:'Cancha 1', t1:2, t2:5 }, // T3-T6
+      { round:6, court:'Cancha 3', t1:1, t2:4 }  // T2-T5
+    ];
+
+    const teamOrder = ['T1','T2','T3','T4','T5','T6'];
+
+    function teamNameByIndex(idx){
+      const id = teamOrder[idx];
+      return teams[id].name;
+    }
+
+    // =======================
+    // Inicializar inputs de parejas
+    // =======================
+    function initTeamInputs(){
+      document.querySelectorAll('input[data-team]').forEach(inp=>{
+        const id = inp.dataset.team;
+        inp.value = teams[id].name;
+      });
+    }
+
+    function applyTeamNames(){
+      document.querySelectorAll('input[data-team]').forEach(inp=>{
+        const id = inp.dataset.team;
+        const val = inp.value.trim();
+        teams[id].name = val || defaultTeamNames[id];
+      });
+      renderFixture();
+      renderResultsTable();
+      recalcStandings();
+    }
+
+    document.getElementById('applyTeamsBtn').addEventListener('click', applyTeamNames);
+
+    // =======================
+    // Render fixture cards
+    // =======================
+    function renderFixture(){
+      const grid = document.getElementById('fixtureGrid');
+      grid.innerHTML = '';
+      fixtureDefinition.forEach(match=>{
+        const t1Name = teamNameByIndex(match.t1);
+        const t2Name = teamNameByIndex(match.t2);
+        const div = document.createElement('div');
+        div.className='fixture-card';
+        div.innerHTML = `
+          <div class="fixture-header">
+            <span>Ronda ${match.round}</span>
+            <span>${match.court}</span>
+          </div>
+          <div class="fixture-teams">
+            <span><strong>${t1Name}</strong></span>
+            <span>vs</span>
+            <span><strong>${t2Name}</strong></span>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    // =======================
+    // Resultados por partido (inputs)
+    // =======================
+    function renderResultsTable(){
+      const tbody = document.querySelector('#resultsTable tbody');
+      tbody.innerHTML = '';
+      fixtureDefinition.forEach((match,idx)=>{
+        const t1Id = teamOrder[match.t1];
+        const t2Id = teamOrder[match.t2];
+        const row = document.createElement('tr');
+        row.dataset.matchIndex = idx;
+        row.innerHTML = `
+          <td>${match.round}</td>
+          <td>${match.court}</td>
+          <td class="label">${teams[t1Id].name}</td>
+          <td><input type="number" min="0" data-role="s1" data-match="${idx}"></td>
+          <td><input type="number" min="0" data-role="s2" data-match="${idx}"></td>
+          <td class="label">${teams[t2Id].name}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // =======================
+    // Calcular tabla
+    // =======================
+    function recalcStandings(){
+      const stats = {};
+      teamOrder.forEach(id=>{
+        stats[id] = {
+          id,
+          name: teams[id].name,
+          played:0,
+          won:0,
+          lost:0,
+          gf:0,
+          gc:0,
+          diff:0
+        };
+      });
+
+      document.querySelectorAll('#resultsTable tbody tr').forEach((row,idx)=>{
+        const match = fixtureDefinition[idx];
+        const t1Id = teamOrder[match.t1];
+        const t2Id = teamOrder[match.t2];
+        const s1Input = row.querySelector('input[data-role="s1"]');
+        const s2Input = row.querySelector('input[data-role="s2"]');
+        const s1 = s1Input.value.trim()===''?null:Number(s1Input.value);
+        const s2 = s2Input.value.trim()===''?null:Number(s2Input.value);
+        if(s1===null || s2===null || isNaN(s1) || isNaN(s2)) return;
+
+        stats[t1Id].played++;
+        stats[t2Id].played++;
+        stats[t1Id].gf += s1;
+        stats[t1Id].gc += s2;
+        stats[t2Id].gf += s2;
+        stats[t2Id].gc += s1;
+
+        if(s1>s2){
+          stats[t1Id].won++;
+          stats[t2Id].lost++;
+        }else if(s2>s1){
+          stats[t2Id].won++;
+          stats[t1Id].lost++;
+        }
+      });
+
+      teamOrder.forEach(id=>{
+        const s = stats[id];
+        s.diff = s.gf - s.gc;
+      });
+
+      const list = Object.values(stats).sort((a,b)=>{
+        if(b.won!==a.won) return b.won-a.won;
+        if(b.diff!==a.diff) return b.diff-a.diff;
+        if(b.gf!==a.gf) return b.gf-a.gf;
+        return a.name.localeCompare(b.name);
+      });
+
+      const tbody = document.getElementById('standingsBody');
+      tbody.innerHTML='';
+      list.forEach((s,idx)=>{
+        const tr = document.createElement('tr');
+        if(idx===0) tr.classList.add('highlight');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td class="label">${s.name}</td>
+          <td>${s.played}</td>
+          <td>${s.won}</td>
+          <td>${s.lost}</td>
+          <td>${s.gf}</td>
+          <td>${s.gc}</td>
+          <td>${s.diff}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('recalcBtn').addEventListener('click', recalcStandings);
+    document.addEventListener('input', e=>{
+      if(e.target.matches('#resultsTable input[type="number"]')){
+        recalcStandings();
+      }
+    });
+
+    // =======================
+    // Temporizadores
+    // =======================
+    function createTimer(displayId, minutes){
+      return {
+        totalSeconds: minutes*60,
+        remaining: minutes*60,
+        interval:null,
+        running:false,
+        display:document.getElementById(displayId)
+      };
+    }
+
+    const timers = {
+      1: createTimer('timer1',30),
+      2: createTimer('timer2',30),
+      3: createTimer('timer3',30)
+    };
+
+    function updateTimerDisplay(t){
+      const m = Math.floor(t.remaining/60);
+      const s = t.remaining%60;
+      t.display.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+      t.display.classList.toggle('running',t.running);
+      if(t.remaining<=0){
+        t.display.style.color = getComputedStyle(document.documentElement).getPropertyValue('--danger') || '#ff5252';
+      }else{
+        t.display.style.color = '';
+      }
+    }
+
+    function startTimer(key){
+      const t = timers[key];
+      if(!t || t.running) return;
+      t.running = true;
+      updateTimerDisplay(t);
+      t.interval = setInterval(()=>{
+        if(t.remaining>0){
+          t.remaining--;
+          updateTimerDisplay(t);
+        }else{
+          clearInterval(t.interval);
+          t.running=false;
+        }
+      },1000);
+    }
+    function pauseTimer(key){
+      const t = timers[key];
+      if(!t || !t.running) return;
+      t.running=false;
+      clearInterval(t.interval);
+      updateTimerDisplay(t);
+    }
+    function resetTimer(key){
+      const t = timers[key];
+      if(!t) return;
+      t.running=false;
+      clearInterval(t.interval);
+      t.remaining=t.totalSeconds;
+      updateTimerDisplay(t);
+    }
+
+    Object.values(timers).forEach(updateTimerDisplay);
+
+    document.addEventListener('click',e=>{
+      const btn = e.target.closest('button');
+      if(!btn || !btn.dataset.timer || !btn.dataset.action) return;
+      const key = btn.dataset.timer;
+      const action = btn.dataset.action;
+      if(action==='start') startTimer(key);
+      if(action==='pause') pauseTimer(key);
+      if(action==='reset') resetTimer(key);
+    });
+
+    // =======================
+    // Start
+    // =======================
+    initTeamInputs();
+    renderFixture();
+    renderResultsTable();
+    recalcStandings();
+  </script>
+</body>
+</html>
